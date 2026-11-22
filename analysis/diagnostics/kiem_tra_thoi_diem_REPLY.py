@@ -1,7 +1,8 @@
 from pathlib import Path
 from collections import defaultdict
 
-file = Path(r"D:\trace\raw\trace_sc01_run01.tr")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+file = BASE_DIR / "trace" / "raw" / "trace_sc01_run01.tr"
 
 thong_ke = defaultdict(lambda: defaultdict(int))
 reply_lines = []

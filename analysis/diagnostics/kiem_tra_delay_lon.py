@@ -1,7 +1,8 @@
 
 from pathlib import Path
 
-p = Path(r"D:\trace\raw\trace_sc01_run01.tr")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+p = BASE_DIR / "trace" / "raw" / "trace_sc01_run01.tr"
 
 sent = {}
 received = {}

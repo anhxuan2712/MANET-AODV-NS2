@@ -1,6 +1,5 @@
 
 import csv
-import re
 from pathlib import Path
 from statistics import mean
 from openpyxl import Workbook
@@ -121,7 +120,7 @@ for row in summary.iter_rows(min_row=2):
         row[col - 1].number_format = "0.0000"
 
 # Luu file
-output = FOLDER / "Bang_tong_hop_12_lan_chay.xlsx"
+output = FOLDER / "Tong_hop_12_lan_chay.xlsx"
 wb.save(output)
 
 print("DA TAO FILE EXCEL THANH CONG!")

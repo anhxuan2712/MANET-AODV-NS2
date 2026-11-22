@@ -289,42 +289,78 @@ vượt quá những gì thiết kế mô phỏng chứng minh.
 
 ## 6. Cấu trúc thư mục dự án
 
-``` text
+```text
 MANET-AODV-NS2/
-├── README.md
-├── docs/
-│   ├── outline-report.md
-│   ├── references.md
-│   └── meeting-notes.md
-├── tcl/
-│   ├── manet-aodv.tcl
-│   └── README.md
-├── scenarios/
-│   ├── SC01_speed_0/
-│   ├── SC02_speed_5/
-│   ├── SC03_speed_10/
-│   └── SC04_speed_15/
-├── trace/
-│   ├── raw/
-│   └── processed/
-├── analysis/
-│   ├── calculate_metrics.awk
-│   ├── analyze.py
-│   └── requirements.txt
-├── results/
-│   ├── metrics.csv
-│   └── figures/
-├── screenshots/
-│   ├── topology/
-│   ├── nam/
-│   └── terminal/
-└── report/
-    ├── report.docx
-    └── slides.pptx
+├── README.md                              # Tài liệu tổng quan, tham số và hướng dẫn vận hành
+├── .gitignore                             # Loại trừ file trace lớn (*.tr, *.nam), cache, file tạm Office
+├── .gitattributes                         # Chuẩn hóa ký tự xuống dòng (LF/CRLF)
+│
+├── docs/                                  # Tài liệu quản lý, cài đặt và sơ đồ luồng dữ liệu
+│   ├── project-charter.md                 # Điều lệ dự án, phạm vi và phân công 6 thành viên
+│   ├── setup-ns2-ubuntu.md                # Hướng dẫn cài đặt NS-2.35, GCC-4.8 và NAM 1.14 trên Ubuntu
+│   ├── outline-report.md                  # Đề cương chi tiết báo cáo 5 chương
+│   ├── meeting-notes.md                   # Biên bản họp và nghiệm thu từng đợt
+│   ├── references.md                      # Danh mục tài liệu tham khảo (RFC 3561, NS-2 Manual, IEEE 802.11)
+│   ├── bang-doi-chieu-cau-hinh-tv5.docx   # Báo cáo đối chiếu cấu hình mô phỏng (TV5)
+│   ├── mo-hinh-luong-du-lieu.md           # Sơ đồ Mermaid 5 giai đoạn xử lý & 13 script phân tích
+│   └── mo-hinh-luong-du-lieu.html         # Giao diện tương tác sơ đồ luồng dữ liệu
+│
+├── tcl/                                   # Mã nguồn mô phỏng NS-2
+│   ├── manet_aodv_base.tcl                # Script Tcl cốt lõi (20 node, 500×500m, AODV, IEEE 802.11)
+│   ├── run_simulation.sh                  # Chạy tự động 4 kịch bản × 3 seed (12 lượt)
+│   └── README.md                          # Hướng dẫn chạy Tcl và tham số dòng lệnh
+│
+├── scenarios/                             # Kịch bản di chuyển Random Waypoint & lưu lượng UDP/CBR
+│   ├── gen_scenarios.sh                   # Script tự động sinh mobility (3 seed) và traffic (10 luồng CBR)
+│   ├── README.md                          # Mô tả kịch bản SC01–SC04
+│   ├── SC01_speed_0/                      # Tĩnh (0 m/s): mobility_sc01_run01..03.txt, traffic_cbr.txt
+│   ├── SC02_speed_5/                      # Chậm (1–5 m/s): mobility_sc02_run01..03.txt, traffic_cbr.txt
+│   ├── SC03_speed_10/                     # Trung bình (1–10 m/s): mobility_sc03_run01..03.txt, traffic_cbr.txt
+│   └── SC04_speed_15/                     # Nhanh (1–15 m/s): mobility_sc04_run01..03.txt, traffic_cbr.txt
+│
+├── trace/                                 # Dữ liệu vết mô phỏng và nhật ký chạy
+│   ├── raw/                               # Chứa *.tr, *.nam sinh ra khi chạy (gitignored, lưu bản gốc trên Drive)
+│   └── logs/                              # 12 tệp log terminal (log_sc01_run01.txt .. log_sc04_run03.txt)
+│
+├── analysis/                              # Bộ công cụ Python bóc tách dữ liệu, tổng hợp và vẽ biểu đồ
+│   ├── requirements.txt                   # Thư viện Python (pandas, matplotlib, seaborn, numpy, openpyxl)
+│   ├── phan_tich_PDR_v2.py                # [1] Tính PDR & PLR (12 lượt) → results/ket_qua_PDR_v2.csv
+│   ├── phan_tich_Delay_v2.py              # [2] Tính Average End-to-End Delay → results/ket_qua_Delay_v2.csv
+│   ├── phan_tich_Throughput.py            # [3] Tính Throughput → results/ket_qua_Throughput.csv
+│   ├── phan_tich_Routing_Overhead.py      # [4] Bóc tách AODV (RREQ/RREP/RERR/HELLO) → results/ket_qua_Routing_Overhead.csv
+│   ├── tao_bang_tong_hop.py               # [5] Ghép 4 CSV → results/Tong_hop_12_lan_chay.xlsx
+│   ├── plot_charts.py                     # [6] Vẽ 5 biểu đồ 300 DPI từ results/metrics.csv
+│   └── diagnostics/                       # Nhóm 7 script kiểm định toàn vẹn & điều tra dị biệt SC01_run01
+│       ├── kiem_tra_goi_tin.py            # Kiểm tra gói trùng & gói nhận mồ côi (12 file)
+│       ├── kiem_tra_trung_goi_12file.py   # Xác minh 0 gói trùng khóa kép (12 file)
+│       ├── kiem_tra_Delay.py              # Top 10 gói delay lớn nhất (SC01_run01)
+│       ├── kiem_tra_delay_lon.py          # Chi tiết top 5 gói trễ cao kèm node gửi/nhận
+│       ├── kiem_tra_thoi_diem_REPLY.py    # Thống kê AODV theo từng giây & sự kiện REPLY (8–21 s)
+│       ├── doi_chieu_AODV_Delay.py        # Đối chiếu 10 luồng CBR trễ cao với AODV (8–21 s)
+│       └── kiem_tra_SC01_run02_run03.py   # Kiểm chứng chéo trên SC01_run02 & SC01_run03
+│
+├── results/                               # Bảng số liệu định lượng và biểu đồ chất lượng cao
+│   ├── metrics.csv                        # Bảng trung bình 4 kịch bản (đầu vào trực tiếp của plot_charts.py)
+│   ├── Tong_hop_12_lan_chay.xlsx          # Bảng tính tổng hợp 12 lượt chạy, trung bình kịch bản & biểu đồ
+│   ├── ket_qua_PDR_v2.csv                 # Chi tiết PDR & Packet Loss (12 lượt)
+│   ├── ket_qua_Delay_v2.csv               # Chi tiết Average Delay (12 lượt)
+│   ├── ket_qua_Throughput.csv             # Chi tiết Throughput (12 lượt)
+│   ├── ket_qua_Routing_Overhead.csv       # Chi tiết phân rã gói AODV (12 lượt)
+│   └── figures/                           # 5 biểu đồ khoa học 300 DPI (fig_pdr, fig_delay, fig_throughput, ...)
+│
+├── screenshots/                           # Ảnh minh chứng thực nghiệm
+│   ├── terminal/                          # Ảnh chạy mô phỏng thực tế trên Ubuntu Terminal
+│   └── nam/                               # 3 ảnh trực quan hóa mạng trên NAM (SC01 tĩnh, SC04 di động)
+│
+├── report/                                # Báo cáo học thuật
+│   ├── report.docx                        # Báo cáo tổng thể 5 chương (đầy đủ bảng, biểu đồ, mục lục)
+│   └── Bao_cao_phan_tich_trace_TV5.docx   # Báo cáo chuyên đề phân tích trace (TV5)
+│
+└── slides/                                # Tài liệu thuyết trình bảo vệ
+    └── MANET_AODV_NS2_Presentation.pptx   # Bộ slide trình chiếu 22 trang (16:9)
 ```
 
-**Quy tắc:** Không sửa trực tiếp hoặc ghi đè trace gốc. Dữ liệu đã xử lý
-phải được lưu riêng trong `trace/processed/` hoặc `results/`.
+**Quy tắc:** Không sửa trực tiếp hoặc ghi đè trace gốc trong `trace/raw/`. Mọi dữ liệu sau trích lọc và tổng hợp được lưu riêng tại `results/`.
 
 ------------------------------------------------------------------------
 
@@ -395,41 +431,41 @@ mô phỏng, phiên bản NS-2, trạng thái chạy và tên trace tương ứn
 
 ### Môi trường và mô hình
 
--   [ ] NS-2 chạy được Tcl script.
--   [ ] NAM mở được hoặc có phương án kiểm tra trace thay thế.
--   [ ] Mô hình có 20 node.
--   [ ] AODV được cấu hình đúng.
--   [ ] UDP/CBR tạo được lưu lượng.
--   [ ] Có trace gửi và nhận.
+-   [x] NS-2 chạy được Tcl script (`tcl/manet_aodv_base.tcl`).
+-   [x] NAM mở được và có ảnh minh chứng (`screenshots/nam/`).
+-   [x] Mô hình có 20 node trên khu vực 500 m × 500 m.
+-   [x] AODV được cấu hình đúng.
+-   [x] UDP/CBR tạo được 10 luồng lưu lượng (512 bytes, 0,25 s/gói).
+-   [x] Có trace gửi và nhận đầy đủ.
 
 ### Thực nghiệm
 
--   [ ] SC01 -- 0 m/s.
--   [ ] SC02 -- 5 m/s.
--   [ ] SC03 -- 10 m/s.
--   [ ] SC04 -- 15 m/s.
--   [ ] Tham số ngoài tốc độ di chuyển được giữ cố định.
--   [ ] Lưu trace gốc và metadata.
--   [ ] Có ghi nhận số lần chạy và seed.
+-   [x] SC01 -- 0 m/s (3 seeds).
+-   [x] SC02 -- 5 m/s (3 seeds).
+-   [x] SC03 -- 10 m/s (3 seeds).
+-   [x] SC04 -- 15 m/s (3 seeds).
+-   [x] Tham số ngoài tốc độ di chuyển được giữ cố định.
+-   [x] Lưu trace gốc (Google Drive) và 12 file log chạy (`trace/logs/`).
+-   [x] Có ghi nhận số lần chạy và seed.
 
 ### Phân tích
 
--   [ ] Có công thức tính từng chỉ số.
--   [ ] Có script xử lý trace.
--   [ ] Có CSV kết quả.
--   [ ] Đã kiểm tra thủ công dữ liệu mẫu.
--   [ ] Có tối thiểu 4 biểu đồ.
--   [ ] Nhận xét bám sát dữ liệu.
+-   [x] Có công thức tính từng chỉ số.
+-   [x] Có bộ script xử lý trace và kiểm định (`analysis/`, `analysis/diagnostics/`).
+-   [x] Có CSV kết quả và bảng Excel tổng hợp (`results/`).
+-   [x] Đã kiểm tra thủ công dữ liệu mẫu và điều tra dị biệt `SC01_run01`.
+-   [x] Có đủ 5 biểu đồ 300 DPI (`results/figures/`).
+-   [x] Nhận xét bám sát dữ liệu.
 
 ### Báo cáo và bảo vệ
 
--   [ ] Đủ 5 chương.
--   [ ] Có sơ đồ mô hình.
--   [ ] Có ảnh mô phỏng.
--   [ ] Có bảng và biểu đồ.
--   [ ] Có tài liệu tham khảo.
--   [ ] Có slide và phân công thuyết trình.
--   [ ] Tất cả thành viên hiểu phương pháp và kết quả.
+-   [x] Đủ 5 chương (`report/report.docx`).
+-   [x] Có sơ đồ mô hình và luồng xử lý dữ liệu (`docs/mo-hinh-luong-du-lieu.html`).
+-   [x] Có ảnh mô phỏng Terminal & NAM (`screenshots/`).
+-   [x] Có bảng và 5 biểu đồ.
+-   [x] Có tài liệu tham khảo (`docs/references.md`).
+-   [x] Có slide thuyết trình 22 trang (`slides/MANET_AODV_NS2_Presentation.pptx`).
+-   [ ] Rà soát cuối cùng các mục thông tin nhóm/MSSV và luyện tập bảo vệ.
 
 ------------------------------------------------------------------------
 
@@ -494,17 +530,11 @@ không chỉ liệt kê URL.
 
 ## 13. Trạng thái dự án
 
-  Hạng mục                   Trạng thái
-  -------------------------- -------------------------------
-  Chốt đề tài                Đã đề xuất
-  Chốt phạm vi và kịch bản   Đã đề xuất, nhóm cần xác nhận
-  Phân công 6 thành viên     Chờ điền tên
-  Cài NS-2                   Chưa thực hiện
-  Xây dựng Tcl               Chưa thực hiện
-  Chạy thực nghiệm           Chưa thực hiện
-  Phân tích số liệu          Chưa thực hiện
-  Hoàn thiện báo cáo         Chưa thực hiện
-
-**Mốc ưu tiên:** Trong 2 ngày đầu, nhóm phải có NS-2 chạy được và một mô
-phỏng mẫu tạo ra trace hợp lệ. Đây là cổng kiểm soát quan trọng nhất
-trước khi đầu tư thời gian vào toàn bộ thực nghiệm.
+| Hạng mục | Người phụ trách | Trạng thái |
+| :--- | :--- | :--- |
+| Chốt đề tài, phạm vi & kịch bản | Nguyễn Anh Xuân (TV1) | Hoàn thành |
+| Cài đặt môi trường NS-2.35 & NAM | Nguyễn Thành Đạt (TV2) | Hoàn thành (`docs/setup-ns2-ubuntu.md`) |
+| Xây dựng mã Tcl chuẩn hóa | Nguyễn Phúc Vượng (TV3) | Hoàn thành (`tcl/manet_aodv_base.tcl`) |
+| Sinh kịch bản & Chạy 12 lượt thực nghiệm | Nguyễn Minh Trí (TV4), TV2 | Hoàn thành (`scenarios/`, `trace/logs/`) |
+| Phân tích 12 trace, kiểm định & tổng hợp | Kiều Đức Dương (TV5) | Hoàn thành (`analysis/`, `results/`) |
+| Biểu đồ 300 DPI, Báo cáo 5 chương & Slide | Lê Tuấn Anh (TV6), TV1 | Hoàn thành (`results/figures/`, `report/`, `slides/`) |

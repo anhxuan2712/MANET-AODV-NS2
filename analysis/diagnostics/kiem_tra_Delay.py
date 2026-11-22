@@ -1,7 +1,8 @@
 
 from pathlib import Path
 
-file = Path(r"D:\trace\raw\trace_sc01_run01.tr")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+file = BASE_DIR / "trace" / "raw" / "trace_sc01_run01.tr"
 
 sent_time = {}
 delays = []

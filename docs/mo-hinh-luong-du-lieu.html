@@ -45,7 +45,7 @@
           2. Nhánh điều tra dị biệt SC01_run01
         </button>
         <button id="tab-map" onclick="switchView('map')" class="tab-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-          3. Bản đồ 21 Script
+          3. Bản đồ 13 Script
         </button>
       </div>
       <span class="text-xs text-[var(--muted-foreground)]">Nhấp vào từng khối để xem chi tiết thuật toán</span>
@@ -150,7 +150,7 @@
             </button>
             <button data-node="metrics" onclick="selectNode('metrics')" class="node-btn stage-accent-4 w-full text-left p-2 rounded border border-[var(--card-border)] bg-[var(--card)]">
               <div class="text-xs font-semibold leading-tight">Chuẩn hóa TB 4 KB</div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">metrics.csv + analyze.py</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">results/metrics.csv</div>
             </button>
           </div>
         </div>
@@ -190,7 +190,7 @@
           <div class="text-xs font-semibold text-[var(--muted-foreground)]">① Phát hiện dị biệt</div>
           <button data-node="out1" onclick="selectNode('out1')" class="node-btn stage-accent-2 flex-1 text-left p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)]">
             <div class="text-xs font-semibold">Soi Top Delay SC01_run01</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">kiem_tra_Delay.py<br/>kiem_tra_delay_lon.py</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">diagnostics/kiem_tra_Delay.py<br/>diagnostics/kiem_tra_delay_lon.py</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">→ Khoanh vùng 10 flow (8–21 s)</div>
           </button>
         </div>
@@ -203,10 +203,10 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">② Bóc tách sự kiện</div>
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">② Bóc tách mốc REPLY</div>
           <button data-node="out2" onclick="selectNode('out2')" class="node-btn stage-accent-3 flex-1 text-left p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)]">
-            <div class="text-xs font-semibold">Truy vết CBR & AODV</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">kiem_tra_10_goi_CBR.py<br/>kiem_tra_AODV_SC01.py<br/>kiem_tra_loai_AODV.py</div>
+            <div class="text-xs font-semibold">Thống kê AODV (8–21 s)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">diagnostics/kiem_tra_thoi_diem_REPLY.py</div>
           </button>
         </div>
 
@@ -218,10 +218,10 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">③ Đối chiếu thời điểm</div>
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">③ Đối chiếu CBR ↔ AODV</div>
           <button data-node="out3" onclick="selectNode('out3')" class="node-btn stage-accent-4 flex-1 text-left p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)]">
             <div class="text-xs font-semibold">Khớp dòng thời gian 8–21 s</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">kiem_tra_thoi_diem_REPLY.py<br/>doi_chieu_AODV_Delay.py</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">diagnostics/doi_chieu_AODV_Delay.py</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">→ Xác định trễ chờ tìm đường</div>
           </button>
         </div>
@@ -237,7 +237,7 @@
           <div class="text-xs font-semibold text-[var(--muted-foreground)]">④ Kiểm chứng chéo</div>
           <button data-node="out4" onclick="selectNode('out4')" class="node-btn stage-accent-5 flex-1 text-left p-2.5 rounded border border-[var(--card-border)] bg-[var(--card)]">
             <div class="text-xs font-semibold">Đối chiếu run02 & run03</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">kiem_tra_SC01_run02_run03.py</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">diagnostics/kiem_tra_SC01_run02_run03.py</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-1">→ Kết luận 124 ms là dị biệt</div>
           </button>
         </div>
@@ -248,42 +248,36 @@
     <div id="view-map" class="hidden">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)] stage-accent-2 space-y-1">
-          <div class="text-xs font-semibold">Làm sạch & Khử trùng (3)</div>
+          <div class="text-xs font-semibold">Kiểm định (diagnostics/ · 2)</div>
           <ul class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
             <li>• kiem_tra_goi_tin.py</li>
-            <li>• kiem_tra_trung_goi.py</li>
             <li>• kiem_tra_trung_goi_12file.py</li>
           </ul>
         </div>
         <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)] stage-accent-3 space-y-1">
-          <div class="text-xs font-semibold">Tính 4 chỉ số (6)</div>
+          <div class="text-xs font-semibold">Tính 4 chỉ số (analysis/ · 4)</div>
           <ul class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
-            <li>• phan_tich_PDR.py → _v2.py</li>
-            <li>• phan_tich_Delay.py → _v2.py</li>
+            <li>• phan_tich_PDR_v2.py</li>
+            <li>• phan_tich_Delay_v2.py</li>
             <li>• phan_tich_Throughput.py</li>
             <li>• phan_tich_Routing_Overhead.py</li>
           </ul>
         </div>
         <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)] stage-accent-4 space-y-1">
-          <div class="text-xs font-semibold">Điều tra dị biệt SC01 (7)</div>
+          <div class="text-xs font-semibold">Điều tra SC01 (diagnostics/ · 5)</div>
           <ul class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
             <li>• kiem_tra_Delay.py</li>
             <li>• kiem_tra_delay_lon.py</li>
-            <li>• kiem_tra_10_goi_CBR.py</li>
-            <li>• kiem_tra_AODV_SC01.py</li>
-            <li>• kiem_tra_loai_AODV.py</li>
             <li>• kiem_tra_thoi_diem_REPLY.py</li>
             <li>• doi_chieu_AODV_Delay.py</li>
+            <li>• kiem_tra_SC01_run02_run03.py</li>
           </ul>
         </div>
         <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--card)] stage-accent-5 space-y-1">
-          <div class="text-xs font-semibold">Tổng hợp, Vẽ & Phụ trợ (5)</div>
+          <div class="text-xs font-semibold">Tổng hợp & Vẽ (analysis/ · 2)</div>
           <ul class="text-xs text-[var(--muted-foreground)] space-y-0.5 font-mono">
-            <li>• kiem_tra_SC01_run02_run03.py</li>
             <li>• tao_bang_tong_hop.py</li>
-            <li>• analyze.py</li>
             <li>• plot_charts.py</li>
-            <li>• calculate_metrics.awk (mẫu)</li>
           </ul>
         </div>
       </div>
@@ -331,50 +325,50 @@
       dedup: {
         badge: "② Kiểm định toàn vẹn", pill: "pill-2", owner: "TV5 (Kiều Đức Dương)",
         title: "Định danh khóa kép & kiểm chứng 0 trùng lặp",
-        scripts: "kiem_tra_goi_tin.py, kiem_tra_trung_goi.py, kiem_tra_trung_goi_12file.py",
+        scripts: "analysis/diagnostics/kiem_tra_goi_tin.py, kiem_tra_trung_goi_12file.py",
         logic: "Tạo khóa phức hợp packet_id = (flow_id, sequence.strip('[]')) để phân biệt 10 luồng CBR song song. Dùng Counter và tập hợp (set(received) - set(sent)) xác minh 0 gói gửi trùng, 0 nhận trùng, 0 gói nhận mồ côi.",
         output: "Chứng thực độ sạch dữ liệu trên toàn bộ 12 tệp trace"
       },
       pdr: {
         badge: "③ Trích xuất chỉ số", pill: "pill-3", owner: "TV5 (Kiều Đức Dương)",
         title: "Tính PDR & Packet Loss Ratio (bản chuẩn v2)",
-        scripts: "phan_tich_PDR_v2.py (nâng cấp từ phan_tich_PDR.py)",
+        scripts: "analysis/phan_tich_PDR_v2.py",
         logic: "Lưu khóa (flow_id, seq) vào 2 tập hợp sent và received. Chỉ tính gói nhận hợp lệ bằng phép giao (sent & received). PDR = |S∩R|/|S| × 100%; Lost = |S| − |S∩R|; PLR = Lost/|S| × 100%.",
         output: "results/ket_qua_PDR_v2.csv (Sent, Received, Lost, PDR%, PLR%)"
       },
       delay: {
         badge: "③ Trích xuất chỉ số", pill: "pill-3", owner: "TV5 (Kiều Đức Dương)",
         title: "Tính Average End-to-End Delay (bản chuẩn v2)",
-        scripts: "phan_tich_Delay_v2.py (nâng cấp từ phan_tich_Delay.py)",
+        scripts: "analysis/phan_tich_Delay_v2.py",
         logic: "Ghi mốc gửi sent_time[packet_id] = time khi event='s'. Khi gặp event='r' khớp khóa: tính delay = t_r − t_s, lọc bỏ delay < 0 và gọi ngay del sent_time[packet_id] để chống tính trùng.",
         output: "results/ket_qua_Delay_v2.csv (Received_Packets, Average_Delay_s)"
       },
       tput: {
         badge: "③ Trích xuất chỉ số", pill: "pill-3", owner: "TV5 (Kiều Đức Dương)",
         title: "Tính Thông lượng mạng (Throughput)",
-        scripts: "phan_tich_Throughput.py",
+        scripts: "analysis/phan_tich_Throughput.py",
         logic: "Lọc AGT + cbr, ghi nhận first_send (mốc 's' nhỏ nhất), last_receive (mốc 'r' lớn nhất) và tổng gói nhận. Với PACKET_SIZE = 512 Bytes: Throughput = (received × 512 × 8) / (duration × 1000) kbps.",
         output: "results/ket_qua_Throughput.csv (Total_Bytes, Duration_s, Throughput_Kbps)"
       },
       nro: {
         badge: "③ Trích xuất chỉ số", pill: "pill-3", owner: "TV5 (Kiều Đức Dương)",
         title: "Bóc tách gói điều khiển AODV & Routing Overhead",
-        scripts: "phan_tich_Routing_Overhead.py",
+        scripts: "analysis/phan_tich_Routing_Overhead.py",
         logic: "Lọc RTR + AODV + event='s', trích xuất loại bản tin từ cuối dòng data[-1].strip('()') vào Counter cho 4 nhóm: REQUEST, REPLY, ERROR, HELLO (ghi nhận HELLO = 0), cộng thành Total_AODV.",
         output: "results/ket_qua_Routing_Overhead.csv (REQUEST, REPLY, ERROR, HELLO, Total_AODV)"
       },
       excel: {
         badge: "④ Tổng hợp bảng", pill: "pill-4", owner: "TV5 (Kiều Đức Dương)",
         title: "Hợp nhất 4 CSV thành bảng Excel 2 Sheet",
-        scripts: "tao_bang_tong_hop.py (thư viện openpyxl)",
+        scripts: "analysis/tao_bang_tong_hop.py (thư viện openpyxl)",
         logic: "Đọc & join 4 tệp CSV theo khóa cột File, ép kiểu float, sắp xếp SC01→SC04 / run01→run03. Sheet 1 chứa 12 lượt chạy chi tiết; Sheet 2 tự động tính trung bình 3 seed bằng statistics.mean().",
-        output: "results/Tong_hop_12_lan_chay.xlsx (2 sheets đã định dạng sẵn)"
+        output: "results/Tong_hop_12_lan_chay.xlsx (đã định dạng sẵn)"
       },
       metrics: {
         badge: "④ Chuẩn hóa đầu vào", pill: "pill-4", owner: "TV5 & TV6",
         title: "Bảng chỉ số trung bình theo 4 kịch bản tốc độ",
-        scripts: "results/metrics.csv + analysis/analyze.py",
-        logic: "Tổng hợp 4 dòng trung bình SC01–SC04, gắn tốc độ speed_mps (0, 5, 10, 15 m/s), quy đổi Delay sang ms và tính NRO = Total_AODV / Received. analyze.py dùng pandas kiểm tra nhanh bảng này.",
+        scripts: "results/metrics.csv",
+        logic: "Tổng hợp 4 dòng trung bình SC01–SC04, gắn tốc độ speed_mps (0, 5, 10, 15 m/s), quy đổi Delay sang ms và tính NRO = Total_AODV / Received.",
         output: "results/metrics.csv (đầu vào duy nhất cho bước vẽ đồ thị)"
       },
       charts: {
@@ -386,36 +380,36 @@
       },
       report: {
         badge: "⑤ Đóng gói học thuật", pill: "pill-5", owner: "TV6 & Toàn nhóm",
-        title: "Hoàn thiện báo cáo chuyên đề & báo cáo cuối kỳ",
+        title: "Hoàn thiện báo cáo học thuật & slide bảo vệ",
         scripts: "Tích hợp bảng 4.1–4.3 + 5 biểu đồ PNG + 4 ảnh NS-2/NAM",
         logic: "Đưa bảng 12 lượt chạy, bảng trung bình kịch bản, cơ cấu AODV và 5 đồ thị vào Chương 4; giải thích xu hướng, điểm dị biệt SC01_run01 (124 ms) và giới hạn 3 seed/kịch bản.",
-        output: "report/Bao_cao_phan_tich_trace_TV5.docx & report/report.docx"
+        output: "report/report.docx, report/Bao_cao_phan_tich_trace_TV5.docx & slides/MANET_AODV_NS2_Presentation.pptx"
       },
       out1: {
         badge: "Dị biệt ①", pill: "pill-2", owner: "TV5 (Kiều Đức Dương)",
         title: "Phát hiện 10 gói CBR có Delay bất thường tại SC01_run01",
-        scripts: "kiem_tra_Delay.py, kiem_tra_delay_lon.py",
+        scripts: "analysis/diagnostics/kiem_tra_Delay.py, kiem_tra_delay_lon.py",
         logic: "Sắp xếp danh sách delay giảm dần trong trace_sc01_run01.tr, in top 5–10 gói lớn nhất kèm node gửi/nhận và mốc thời gian → phát hiện 10 luồng (72, 81, ..., 161) trễ lớn từ giây 8 đến 21.",
         output: "Danh sách 10 target_flows & khung thời gian 8–21 s cần điều tra"
       },
       out2: {
         badge: "Dị biệt ②", pill: "pill-3", owner: "TV5 (Kiều Đức Dương)",
-        title: "Trích xuất toàn bộ log CBR và AODV trong khung 8–21 s",
-        scripts: "kiem_tra_10_goi_CBR.py, kiem_tra_AODV_SC01.py, kiem_tra_loai_AODV.py",
-        logic: "Lọc riêng các sự kiện của 10 target_flows ở tầng CBR và toàn bộ bản tin RTR+AODV trong khoảng 8–21 s, đồng thời đếm phân loại REQUEST/REPLY/ERROR/HELLO.",
-        output: "Dòng sự kiện chi tiết của 10 luồng CBR & thống kê loại gói AODV"
+        title: "Thống kê bản tin AODV theo từng giây & mốc REPLY (8–21 s)",
+        scripts: "analysis/diagnostics/kiem_tra_thoi_diem_REPLY.py",
+        logic: "Đọc toàn bộ dòng RTR + AODV trong khung 8–21 s, nhóm theo từng giây và trích xuất toàn bộ sự kiện nhận/gửi AODV REPLY.",
+        output: "Bảng thống kê AODV theo giây & mốc thời gian nhận RREP"
       },
       out3: {
         badge: "Dị biệt ③", pill: "pill-4", owner: "TV5 (Kiều Đức Dương)",
-        title: "Đối chiếu đồng bộ mốc nhận AODV REPLY với trễ CBR",
-        scripts: "kiem_tra_thoi_diem_REPLY.py, doi_chieu_AODV_Delay.py",
-        logic: "Thống kê số gói AODV theo từng giây (8–21 s) và in toàn bộ dòng REPLY, so khớp trực tiếp với thời điểm gửi/nhận của 10 gói CBR bị trễ cao.",
+        title: "Đối chiếu đồng bộ 10 luồng CBR trễ cao với sự kiện AODV",
+        scripts: "analysis/diagnostics/doi_chieu_AODV_Delay.py",
+        logic: "Lọc đồng thời 10 target_flows ở tầng AGT+cbr và thống kê bản tin RTR+AODV trong khoảng 8–21 s để so khớp trực tiếp mốc gửi/nhận với quá trình khám phá tuyến.",
         output: "Bằng chứng mốc thời gian giải thích nguyên nhân trễ cao cục bộ ở SC01_run01"
       },
       out4: {
         badge: "Dị biệt ④", pill: "pill-5", owner: "TV5 (Kiều Đức Dương)",
         title: "Kiểm chứng chéo với SC01_run02 & SC01_run03",
-        scripts: "kiem_tra_SC01_run02_run03.py",
+        scripts: "analysis/diagnostics/kiem_tra_SC01_run02_run03.py",
         logic: "Trích xuất top 10 gói có delay lớn nhất cùng lịch sử sự kiện của từng gói trên trace_sc01_run02.tr và trace_sc01_run03.tr (~41,7 ms) để so sánh với run01 (124 ms).",
         output: "Cơ sở khẳng định SC01_run01 là điểm dị biệt cục bộ (mục 4.3.2 báo cáo)"
       }

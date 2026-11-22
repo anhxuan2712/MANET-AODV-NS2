@@ -2,8 +2,9 @@
 from pathlib import Path
 import csv
 
-folder = Path(r"D:\trace\raw")
-output = Path(r"D:\trace\ket_qua_Delay_v2.csv")
+BASE_DIR = Path(__file__).resolve().parent.parent
+folder = BASE_DIR / "trace" / "raw"
+output = BASE_DIR / "results" / "ket_qua_Delay_v2.csv"
 
 files = sorted(folder.glob("trace_sc*_run*.tr"))
 

@@ -23,7 +23,7 @@
 | Mô hình truyền sóng | TwoRayGround |
 | Mô hình di chuyển (Mobility) | Random Waypoint (Pause time = 5.0s) |
 | Tốc độ di chuyển tối đa | SC01: 0 m/s, SC02: 5 m/s, SC03: 10 m/s, SC04: 15 m/s |
-| Lưu lượng (Traffic Pattern) | UDP / CBR (Packet size: 512 bytes, 4 luồng kết nối) |
+| Lưu lượng (Traffic Pattern) | UDP / CBR (Packet size: 512 bytes, 10 luồng kết nối từ TV4; 4 luồng nội bộ khi test `-internal`) |
 | Thời gian mô phỏng | 100.0 giây |
 
 ---
@@ -35,14 +35,14 @@
 ```bash
 cd tcl
 chmod +x run_simulation.sh
-./run_simulation.sh
+./run_simulation.sh 1 2 3      # chạy đủ 4 kịch bản × 3 seeds (12 lượt chính thức)
 ```
 
-Kết quả sẽ sinh ra 4 file trace (`.tr`) và 4 file đồ họa (`.nam`) trong thư mục `trace/raw/`:
-- `trace_sc01_run01.tr`, `nam_sc01_run01.nam`
-- `trace_sc02_run01.tr`, `nam_sc02_run01.nam`
-- `trace_sc03_run01.tr`, `nam_sc03_run01.nam`
-- `trace_sc04_run01.tr`, `nam_sc04_run01.nam`
+Kết quả sẽ sinh ra các file trace (`.tr`) và file đồ họa (`.nam`) trong `trace/raw/`, kèm log thực thi trong `trace/logs/`:
+- `trace_sc01_run01..03.tr`, `nam_sc01_run01..03.nam`
+- `trace_sc02_run01..03.tr`, `nam_sc02_run01..03.nam`
+- `trace_sc03_run01..03.tr`, `nam_sc03_run01..03.nam`
+- `trace_sc04_run01..03.tr`, `nam_sc04_run01..03.nam`
 
 ### Cách 2: Chạy đơn lẻ một kịch bản với cờ tùy biến
 

@@ -1,7 +1,8 @@
 from pathlib import Path
 from collections import Counter
 
-file = Path(r"D:\trace\raw\trace_sc01_run01.tr")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+file = BASE_DIR / "trace" / "raw" / "trace_sc01_run01.tr"
 
 aodv_count = Counter()
 aodv_samples = []

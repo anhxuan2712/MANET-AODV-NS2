@@ -2,7 +2,8 @@
 from pathlib import Path
 from collections import Counter
 
-folder = Path(r"D:\trace\raw")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+folder = BASE_DIR / "trace" / "raw"
 
 for file in sorted(folder.glob("trace_sc*_run*.tr")):
     sent = Counter()

@@ -1,11 +1,17 @@
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+TRACE_DIR = BASE_DIR / "trace" / "raw"
+
 files = [
-    Path(r"D:\trace\raw\trace_sc01_run02.tr"),
-    Path(r"D:\trace\raw\trace_sc01_run03.tr")
+    TRACE_DIR / "trace_sc01_run02.tr",
+    TRACE_DIR / "trace_sc01_run03.tr"
 ]
 
 for file in files:
+    if not file.exists():
+        print(f"[BO QUA] Khong tim thay: {file}")
+        continue
     print("\n" + "=" * 65)
     print("FILE:", file.name)
     print("=" * 65)
