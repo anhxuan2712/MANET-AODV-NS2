@@ -5,7 +5,7 @@ import csv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 folder = BASE_DIR / "trace" / "raw"
-output = BASE_DIR / "results" / "ket_qua_Routing_Overhead.csv"
+output = BASE_DIR / "results" / "ket_qua_routing_overhead.csv"
 
 files = sorted(folder.glob("trace_sc*_run*.tr"))
 

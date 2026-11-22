@@ -1,297 +1,129 @@
-# Đề tài Đánh giá hiệu năng mạng MANET bằng NS-2
+# Nghiên cứu và Đánh giá Hiệu năng Giao thức Định tuyến AODV trong Mạng MANET sử dụng NS-2
 
-> **Tên đề tài:** Nghiên cứu và đánh giá hiệu năng giao thức định tuyến
-> AODV trong mạng MANET sử dụng NS-2\
-> **Nhóm:** 06 thành viên\
-> **Thời gian dự kiến:** 14 ngày\
-> **Công cụ chính:** NS-2.35, NAM, AWK/Python, Excel
+> **Tên tiếng Anh:** Performance Evaluation of AODV Routing Protocol in MANET Using NS-2  
+> **Nhóm thực hiện:** 06 thành viên  
+> **Công cụ chính:** NS-2.35, NAM 1.14, Bash/AWK, Python 3 (Pandas, Matplotlib, OpenPyXL)  
+> **Kho lưu trữ:** https://github.com/anhxuan2712/MANET-AODV-NS2  
+> **Trạng thái:** Hoàn thành mô phỏng (12 lượt), phân tích, biểu đồ, báo cáo 5 chương & slide bảo vệ
 
-------------------------------------------------------------------------
+---
 
-## 1. Mục tiêu đề tài
+## 1. Mục tiêu và Phạm vi nghiên cứu
 
-Xây dựng mô hình mạng MANET (Mobile Ad hoc Network) trên NS-2, sử dụng
-giao thức định tuyến AODV và đánh giá ảnh hưởng của **tốc độ di chuyển
-của các nút mạng** đến hiệu năng truyền dữ liệu.
-
-Nhóm sẽ giữ nguyên các tham số mô phỏng khác và thay đổi tốc độ di
-chuyển để so sánh kết quả. Qua đó, nhóm phân tích khả năng duy trì
-tuyến, độ tin cậy và hiệu quả truyền dữ liệu của AODV trong môi trường
-có tính di động.
+Xây dựng mô hình mạng tùy biến di động **MANET (Mobile Ad hoc Network)** trên trình mô phỏng **NS-2.35**, sử dụng giao thức định tuyến phản ứng **AODV (RFC 3561)** và đánh giá định lượng ảnh hưởng của **tốc độ di chuyển tối đa của các nút mạng** đến hiệu năng truyền dữ liệu.
 
 ### Câu hỏi nghiên cứu
+1. Giao thức AODV hoạt động và duy trì tuyến như thế nào trong mạng MANET?
+2. Khi tốc độ di chuyển tối đa tăng (0 → 5 → 10 → 15 m/s), **PDR** và **Packet Loss Ratio (PLR)** thay đổi ra sao?
+3. Tốc độ di chuyển ảnh hưởng thế nào đến **Average End-to-End Delay** và **Throughput**?
+4. **Routing Overhead** (RREQ, RREP, RERR, HELLO) biến động thế nào khi topology thay đổi liên tục?
 
-1.  AODV hoạt động như thế nào trong mạng MANET?
-2.  Khi tốc độ di chuyển của node tăng, PDR và Packet Loss thay đổi ra
-    sao?
-3.  Tốc độ di chuyển ảnh hưởng thế nào đến độ trễ đầu cuối và
-    throughput?
-4.  Chi phí điều khiển định tuyến của AODV thay đổi thế nào khi topology
-    thường xuyên biến động?
+### Phạm vi nghiên cứu
+- Chỉ đánh giá **một giao thức định tuyến: AODV**; giữ cố định toàn bộ tham số mạng, chỉ thay đổi **một biến độc lập duy nhất: tốc độ di chuyển tối đa**.
+- Mô hình di chuyển: **Random Waypoint** (`[1, max]` m/s cho kịch bản động); cùng một `seed`, cả 4 kịch bản dùng chung vị trí khởi đầu và chuỗi điểm đến.
+- Lưu lượng ứng dụng: **10 luồng UDP/CBR** (không dùng TCP nhằm tách biệt hoàn toàn cơ chế kiểm soát tắc nghẽn của tầng giao vận khỏi hiệu năng định tuyến AODV).
+- Kết quả phản ánh hiệu năng trong bộ tham số mô phỏng đã thiết lập, không suy diễn thành hiệu năng mạng thực tế ngoài mô hình.
 
-### Phạm vi để đảm bảo hoàn thành trong 14 ngày
+---
 
--   Chỉ nghiên cứu **một giao thức: AODV**.
--   Chỉ thay đổi **một biến độc lập chính: tốc độ di chuyển tối đa**.
--   Dùng mô hình di chuyển Random Waypoint.
--   Dùng lưu lượng UDP/CBR.
--   Không mở rộng sang so sánh AODV với DSDV/DSR trong phạm vi chính.
--   Không kết luận rằng kết quả mô phỏng là hiệu năng của mạng thực tế;
-    kết quả chỉ đúng trong bộ tham số và mô hình đã thiết lập.
+## 2. Bộ tham số mô phỏng chính thức & Ma trận thực nghiệm
 
-------------------------------------------------------------------------
+| Tham số | Giá trị chính thức |
+| :--- | :--- |
+| Trình mô phỏng | NS-2.35 (trên Ubuntu Linux) & NAM 1.14 |
+| Giao thức định tuyến | AODV |
+| Số nút mạng (Nodes) | 20 nút (đảm bảo liên thông 20/20 nút ở tầm phủ 250 m) |
+| Khu vực mô phỏng | 500 m × 500 m |
+| Tầng vật lý & Truyền sóng | WirelessPhy / TwoRayGround / OmniAntenna |
+| Tầng MAC | IEEE 802.11 |
+| Hàng đợi giao diện (IFQ) | `Queue/DropTail/PriQueue` (50 gói) |
+| Lưu lượng ứng dụng | 10 luồng UDP/CBR, kích thước gói 512 bytes, `interval = 0.25 s` (4 gói/s/luồng), phát từ 5.0 s → 95.0 s |
+| Thời gian mô phỏng | 100.0 giây |
+| Mô hình di chuyển | Random Waypoint, `pause time = 5.0 s`, tốc độ tối thiểu `1 m/s` (tránh nút đứng yên ở kịch bản động) |
+| Chế độ ghi Trace | `agentTrace ON`, `routerTrace ON`, `macTrace OFF`, `movementTrace OFF` |
 
-## 2. Kịch bản mô phỏng dự kiến
+### Ma trận thực nghiệm (4 kịch bản × 3 seeds = 12 lượt chạy)
 
-  Tham số                   Giá trị đề xuất
-  ------------------------- -------------------
-  Simulator                 NS-2.35
-  Routing protocol          AODV
-  Số node                   20
-  Khu vực mô phỏng          500 m × 500 m
-  MAC                       IEEE 802.11
-  Hàng đợi giao diện        DropTail/PriQueue
-  Transport                 UDP
-  Application traffic       CBR
-  Kích thước gói            512 bytes
-  Thời gian mô phỏng        100 giây
-  Mobility model            Random Waypoint
-  Pause time                5 giây
-  Tốc độ di chuyển tối đa   0, 5, 10, 15 m/s
+| Mã kịch bản | Tốc độ tối đa | Số lượt chạy (Seeds) | Vai trò |
+| :---: | :---: | :---: | :--- |
+| **SC01** | 0 m/s (Tĩnh) | 3 (`run01`, `run02`, `run03`) | Mốc đối chiếu (topology cố định) |
+| **SC02** | 5 m/s | 3 (`run01`, `run02`, `run03`) | Di chuyển chậm (đi bộ) |
+| **SC03** | 10 m/s | 3 (`run01`, `run02`, `run03`) | Di chuyển trung bình (xe đạp / chạy) |
+| **SC04** | 15 m/s | 3 (`run01`, `run02`, `run03`) | Di chuyển nhanh (xe cơ giới đô thị) |
 
-**Lưu ý:** Đây là bộ tham số khởi đầu. Cần chạy thử một kịch bản trước
-để xác nhận NS-2 hoạt động, trace có dữ liệu gửi/nhận và mô hình có kết
-nối. Nếu cần thay đổi tham số, ghi rõ lý do và cập nhật README trước khi
-chạy toàn bộ.
+---
 
-### Ma trận thực nghiệm
+## 3. Các chỉ số đánh giá & Quy tắc làm sạch dữ liệu
 
-  Mã       Số node   Tốc độ tối đa Các tham số khác
-  ------ --------- --------------- ------------------
-  SC01          20           0 m/s Giữ cố định
-  SC02          20           5 m/s Giữ cố định
-  SC03          20          10 m/s Giữ cố định
-  SC04          20          15 m/s Giữ cố định
+Bộ 5 chỉ số định lượng được thiết kế dựa trên khuyến nghị của **RFC 2501** và các chuẩn thực nghiệm MANET:
 
--   Chạy thử SC01 để kiểm tra mô hình.
--   Sau khi mô hình hợp lệ, chạy đủ SC01--SC04.
--   Khuyến nghị chạy mỗi kịch bản ít nhất 3 lần với seed ngẫu nhiên khác
-    nhau nếu thời gian cho phép.
--   Không chỉ chọn một lần chạy đẹp. Báo cáo cần nêu rõ số lần chạy và
-    cách tổng hợp kết quả.
--   Nếu chỉ đủ thời gian chạy một lần, phải ghi đó là hạn chế của nghiên
-    cứu.
+| Chỉ số | Công thức / Định nghĩa | Đơn vị |
+| :--- | :--- | :---: |
+| **PDR** (Packet Delivery Ratio) | $\dfrac{\text{Số gói CBR nhận tại đích (r, AGT)}}{\text{Số gói CBR phát tại nguồn (s, AGT)}} \times 100\%$ | % |
+| **PLR** (Packet Loss Ratio) | $\dfrac{\text{Gói gửi} - \text{Gói nhận}}{\text{Gói gửi}} \times 100\% = 100\% - \text{PDR}$ | % |
+| **Average End-to-End Delay** | Trung bình $(t_{\text{nhận}} - t_{\text{gửi}})$ của các gói CBR nhận thành công | ms |
+| **Throughput** | $\dfrac{\text{Số gói CBR nhận} \times 512 \times 8}{(t_{\text{nhận cuối}} - t_{\text{gửi đầu}}) \times 1000}$ | kbps |
+| **Routing Overhead (NRL)** | $\dfrac{\text{Tổng gói điều khiển AODV (RREQ + RREP + RERR + HELLO)}}{\text{Số gói dữ liệu CBR nhận thành công}}$ | gói/gói |
 
-------------------------------------------------------------------------
+### Quy tắc làm sạch & xử lý trace
+1. **Tách 2 mặt phẳng:** Dữ liệu ứng dụng chỉ lọc tầng `AGT` + gói `cbr` (triệt tiêu trùng lặp chuyển tiếp đa chặng ở `RTR`/`MAC`); điều khiển định tuyến chỉ lọc tầng `RTR` + gói `AODV` + sự kiện gửi `s`.
+2. **Định danh khóa kép & chuẩn hóa chuỗi:** Sử dụng khóa `packet_id = (flow_id, sequence.strip("[]"))` để phân biệt 10 luồng CBR song song và loại bỏ ngoặc vuông.
+3. **Chống tính trùng lặp:** Sử dụng tập hợp `sent & received` khi tính PDR và gọi `del sent_time[packet_id]` ngay sau khi ghép cặp $s \to r$ khi tính Delay; đã kiểm chứng **0 gói gửi trùng, 0 gói nhận trùng, 0 gói mồ côi** trên toàn bộ 12 tệp trace.
 
-## 3. Chỉ số đánh giá và cách tính
+---
 
-  -----------------------------------------------------------------------
-  Chỉ số                  Công thức/định nghĩa    Đơn vị
-  ----------------------- ----------------------- -----------------------
-  Packet Delivery Ratio   Tổng số gói dữ liệu     \%
-  (PDR)                   nhận được / tổng số gói 
-                          dữ liệu gửi × 100%      
+## 4. Phân công nhân sự & Sản phẩm bàn giao
 
-  Packet Loss Ratio       (Gói gửi − gói nhận) /  \%
-                          gói gửi × 100%          
+| Mã | Họ và tên | Vai trò chính | Sản phẩm bàn giao đã nghiệm thu |
+| :---: | :--- | :--- | :--- |
+| **TV1** | **Nguyễn Anh Xuân** | Nhóm trưởng, điều phối, nội dung nền tảng & kiểm định chất lượng | Project Charter, đề cương, biên bản nghiệm thu (`docs/meeting-notes.md`), rà soát tổng thể báo cáo & slide |
+| **TV2** | **Nguyễn Thành Đạt** | Môi trường NS-2.35/NAM & chạy thực nghiệm 12 lượt | Hướng dẫn cài đặt (`docs/setup-ns2-ubuntu.md`), 12 trace gốc (Google Drive), 12 log chạy (`trace/logs/`), 4 ảnh Terminal & NAM (`screenshots/`) |
+| **TV3** | **Nguyễn Phúc Vượng** | Xây dựng mã mô phỏng Tcl | Script chuẩn hóa `tcl/manet_aodv_base.tcl`, `tcl/run_simulation.sh`, `tcl/README.md` |
+| **TV4** | **Nguyễn Minh Trí** | Thiết kế kịch bản di chuyển & lưu lượng | Script `scenarios/gen_scenarios.sh`, 16 file mobility/traffic (`SC01`–`SC04`), `scenarios/README.md` |
+| **TV5** | **Kiều Đức Dương** | Phân tích trace, làm sạch dữ liệu & điều tra dị biệt | 12 script Python (`analysis/`, `analysis/diagnostics/`), 4 CSV chi tiết, `results/tong_hop_12_lan_chay.xlsx`, `results/metrics.csv`, báo cáo chuyên đề TV5 & đối chiếu cấu hình |
+| **TV6** | **Lê Tuấn Anh** | Trực quan hóa dữ liệu, biên tập báo cáo & slide | `analysis/plot_charts.py`, 5 biểu đồ 300 DPI (`results/figures/`), `report/report.docx` (5 chương), `slides/MANET_AODV_NS2_Presentation.pptx` |
 
-  Average End-to-End      Trung bình thời gian từ ms
-  Delay                   lúc gửi đến lúc nhận    
-                          của các gói nhận thành  
-                          công                    
+---
 
-  Throughput              Tổng bit dữ liệu nhận   Kbit/s hoặc Mbit/s
-                          thành công / khoảng     
-                          thời gian đo            
+## 5. Toàn bộ quá trình thực hiện dự án
 
-  Routing Overhead        Số gói điều khiển định  gói/gói
-                          tuyến / số gói dữ liệu  
-                          nhận thành công         
-  -----------------------------------------------------------------------
+| Giai đoạn | Thời gian | Nội dung đã thực hiện & Kết quả đạt được | Tài liệu / Mã nguồn tương ứng |
+| :--- | :---: | :--- | :--- |
+| **GĐ 1: Khởi động & Chốt thiết kế** | 14/11/2026 | Thống nhất đề tài, 4 câu hỏi nghiên cứu, bộ tham số cố định, ma trận SC01–SC04, phân công 6 thành viên và quy tắc Git (không commit file `.tr`/`.nam` lớn). | `docs/project-charter.md`, `docs/outline-report.md`, `.gitignore` |
+| **GĐ 2: Thiết lập môi trường NS-2 & NAM** | 14–16/11/2026 | Cài đặt NS-2.35 trên Ubuntu VMware; khắc phục lỗi biên dịch bằng GCC-4.8/G++-4.8, vá lỗi `this->erase` trong `linkstate/ls.h`; cài gói `nam_1.14_amd64.deb` xử lý triệt để lỗi Segmentation Fault của NAM 1.15. | `docs/setup-ns2-ubuntu.md` |
+| **GĐ 3: Xây dựng kịch bản & Chuẩn hóa Tcl** | 16/11/2026 | TV4 sinh 12 file Random Waypoint (3 seed, cùng vị trí đầu & waypoint giữa 4 tốc độ, liên thông 20/20 nút) và 10 luồng UDP/CBR chuẩn hóa. Chuẩn hóa `tcl/manet_aodv_base.tcl` nhận cờ động (`-sc/-speed/-seed/-mob/-traffic`), tắt `macTrace`/`movementTrace` giảm dung lượng trace xuống ~1,5–2,5 MB/file. | `scenarios/gen_scenarios.sh`, `scenarios/SC01..SC04/`, `tcl/manet_aodv_base.tcl`, `tcl/run_simulation.sh` |
+| **GĐ 4: Chạy thực nghiệm 12 lượt mô phỏng** | 17/11/2026 | Chạy trọn vẹn `./run_simulation.sh 1 2 3` (4 kịch bản × 3 seeds = 12 lượt), tất cả hoàn tất 100.0 s không lỗi. Lưu 12 trace gốc lên Google Drive, commit đủ 12 log terminal và 4 ảnh minh chứng Terminal/NAM. | `trace/logs/log_sc01..sc04_run01..03.txt`, `screenshots/terminal/`, `screenshots/nam/` |
+| **GĐ 5: Làm sạch, Phân tích Trace & Giám định dị biệt** | 17–20/11/2026 | TV5 kiểm định toàn vẹn 0 trùng lặp khóa kép trên 12 file; viết 4 script trích xuất chỉ số và script hợp nhất Excel 3 sheet + `metrics.csv`; lập báo cáo thẩm định cấu hình độc lập. Điều tra chuyên sâu phát hiện nguyên nhân dị biệt trễ `124,04 ms` tại `SC01_run01` (10 luồng CBR bị giữ trong hàng đợi khung 8–21 s chờ bản tin AODV `REPLY`, trong khi `run02`/`run03` chỉ ~41,7 ms). | `analysis/phan_tich_*.py`, `analysis/diagnostics/*.py`, `analysis/tao_bang_tong_hop.py`, `results/`, `docs/bang-doi-chieu-cau-hinh-tv5.docx`, `report/Bao_cao_phan_tich_trace_TV5.docx` |
+| **GĐ 6: Trực quan hóa, Báo cáo & Slide bảo vệ** | 20–21/11/2026 | TV6 vẽ 5 biểu đồ đường 300 DPI chuẩn khoa học từ `results/metrics.csv`; hoàn thiện báo cáo học thuật 5 chương (11 bảng, 9 hình, mục lục tự động); xây dựng sơ đồ luồng xử lý dữ liệu tương tác (Markdown + HTML) và bộ slide thuyết trình 22 trang chuẩn 16:9. | `analysis/plot_charts.py`, `results/figures/*.png`, `report/report.docx`, `docs/mo-hinh-luong-du-lieu.{md,html}`, `slides/MANET_AODV_NS2_Presentation.pptx` |
+| **GĐ 7: Rà soát, Tái cấu trúc & Chuẩn hóa cuối cùng** | 22/11/2026 | Rà soát toàn bộ repo: tách `analysis/` (6 script luồng chính) và `analysis/diagnostics/` (7 script kiểm định/điều tra); loại bỏ bản v1 cũ, khung rỗng và file rác; chuyển toàn bộ đường dẫn cứng `D:\trace` sang đường dẫn tương đối đa nền tảng; chuẩn hóa đặt tên `snake_case` đồng bộ 100% từ code, CSV, Excel, docs đến báo cáo Word và Slide. | Toàn bộ repository (đồng bộ trên nhánh `main`) |
 
-### Quy tắc xử lý trace
+---
 
-1.  Chỉ tính gói dữ liệu ứng dụng UDP/CBR khi tính PDR, Packet Loss và
-    Throughput.
-2.  Không tính gói AODV điều khiển (RREQ, RREP, RERR, HELLO nếu có) như
-    gói dữ liệu ứng dụng.
-3.  Với Delay, chỉ tính các gói có đủ sự kiện gửi và nhận tương ứng;
-    ghép gói bằng định danh phù hợp trong trace.
-4.  Với Throughput, thống nhất khoảng đo. Có thể dùng thời gian mô phỏng
-    hoặc khoảng từ gói dữ liệu đầu tiên gửi đến gói dữ liệu cuối cùng
-    nhận; phải ghi rõ cách chọn.
-5.  Với Routing Overhead, định nghĩa rõ đang đếm số gói điều khiển hay
-    số byte điều khiển. Không trộn hai đại lượng.
-6.  Nếu không có gói nhận hoặc mẫu số bằng 0, ghi `N/A`, không tự gán
-    bằng 0.
-7.  Kiểm tra đơn vị và đối chiếu thủ công một số dòng trace trước khi
-    tin kết quả script.
+## 6. Tóm tắt kết quả thực nghiệm chính
 
-------------------------------------------------------------------------
+Bảng trung bình 3 lần chạy (`run01`, `run02`, `run03`) trích từ [`results/metrics.csv`](results/metrics.csv):
 
-## 4. Phân công công việc cho 6 thành viên
+| Kịch bản | Tốc độ (m/s) | PDR (%) | PLR (%) | Avg Delay (ms) | Throughput (kbps) | Routing Overhead (gói/gói) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **SC01** | 0 | 99,9905 | 0,0095 | 69,1117* | 160,0442 | 0,0593 |
+| **SC02** | 5 | 99,7531 | 0,2469 | 42,9276 | 159,6485 | 0,1053 |
+| **SC03** | 10 | 99,4682 | 0,5318 | 54,6609 | 159,1614 | 0,1674 |
+| **SC04** | 15 | 99,2687 | 0,7313 | 62,3239 | 158,8556 | 0,2086 |
 
-> Điền tên thành viên và ngày hoàn thành ngay khi nhóm thống nhất. Mỗi
-> nhiệm vụ phải có sản phẩm bàn giao để leader kiểm tra.
+*\*Ghi chú SC01 Delay:* Giá trị trung bình `69,11 ms` bị kéo lên bởi điểm dị biệt cục bộ tại `SC01_run01` (`124,04 ms` do chờ khởi tạo tuyến RREP trong khung 8–21 s); hai lượt đối chứng `run02` (`40,44 ms`) và `run03` (`42,86 ms`) có độ trễ thấp ổn định (~41,65 ms).
 
-  -----------------------------------------------------------------------
-  Thành viên        Vai trò           Nhiệm vụ chính    Sản phẩm bàn giao
-  ----------------- ----------------- ----------------- -----------------
-  TV1 -- Leader     Điều phối và nội  Chốt phạm vi,     Kế hoạch, Chương
-                    dung nền tảng     quản lý tiến độ,  1--2, checklist
-                                      nghiên cứu        nghiệm thu
-                                      MANET/AODV, thống 
-                                      nhất tham số và   
-                                      cách đo           
+### Kết luận rút ra
+1. **Routing Overhead là chỉ số nhạy nhất với tính di động:** tăng khoảng **3,5 lần** từ `0,0593` (0 m/s) lên `0,2086` (15 m/s) do liên kết đứt thường xuyên phát sinh `RERR` và tái phát quảng bá `RREQ`. (`HELLO = 0` vì AODV trong NS-2 dùng cơ chế link-layer feedback).
+2. **Độ tin cậy suy giảm có quy luật:** PDR giảm nhẹ từ `99,99%` xuống `99,27%`, nhưng nhìn từ phía tổn thất, **PLR tăng khoảng 77 lần** (từ `0,0095%` lên `0,7313%`).
+3. **Delay (nhóm di động) và Throughput:** Trong dải di động 5 → 15 m/s, Delay tăng đều (`42,93` → `54,66` → `62,32 ms`); Throughput giảm nhẹ (`160,04` → `158,86 kbps`) cùng xu hướng với PDR do tải đầu vào CBR là hằng số.
 
-  TV2               Môi trường mô     Cài/kiểm tra      Môi trường chạy
-                    phỏng             NS-2.35, NAM,     được, ảnh kiểm
-                                      AWK; tạo mô phỏng tra, hướng dẫn
-                                      mẫu; ghi lại      cài
-                                      hướng dẫn cài đặt 
+---
 
-  TV3               Xây dựng Tcl      Viết Tcl tạo      File Tcl có chú
-                                      node, wireless    thích, chạy được
-                                      channel, MAC,     SC01
-                                      queue, AODV,      
-                                      CBR/UDP, trace và 
-                                      NAM               
-
-  TV4               Mobility và chạy  Thiết lập Random  Bộ trace, log
-                    kịch bản          Waypoint, tham số chạy, bảng thông
-                                      tốc độ; chạy      tin từng lần chạy
-                                      SC01--SC04 và lưu 
-                                      trace có tổ chức  
-
-  TV5               Phân tích dữ liệu Viết AWK/Python   Script phân tích,
-                                      xử lý trace và    CSV kết quả, kiểm
-                                      tính các chỉ số   tra tính đúng
-                                      đã thống nhất     
-
-  TV6               Biểu đồ và biên   Vẽ biểu đồ, trình Biểu đồ, Chương
-                    tập               bày kết quả, tổng 4--5, báo cáo và
-                                      hợp hình ảnh và   slide
-                                      định dạng báo     
-                                      cáo/slide         
-  -----------------------------------------------------------------------
-
-### Trách nhiệm chung
-
--   TV3 và TV4 phối hợp để đảm bảo Tcl script phản ánh đúng từng kịch
-    bản.
--   TV4 không đổi tham số ngoài tốc độ di chuyển nếu chưa được leader
-    đồng ý.
--   TV5 công bố công thức, quy tắc lọc trace và đơn vị trước khi xử lý
-    toàn bộ dữ liệu.
--   TV6 chỉ vẽ biểu đồ từ CSV đã được TV5 và leader kiểm tra.
--   TV1 chịu trách nhiệm kiểm tra tính nhất quán giữa mục tiêu, phương
-    pháp, kết quả và kết luận.
--   Tất cả thành viên phải hiểu ít nhất topology, AODV, các chỉ số và
-    kết luận chính để tham gia bảo vệ.
-
-------------------------------------------------------------------------
-
-## 5. Quy trình thực hiện từ đầu đến cuối
-
-### Giai đoạn 1 -- Chốt đề tài và chuẩn bị (Ngày 1)
-
-1.  Thống nhất tên đề tài, câu hỏi nghiên cứu và phạm vi.
-2.  Chốt ma trận SC01--SC04.
-3.  Chỉ định người phụ trách từng đầu việc.
-4.  Tạo thư mục dự án và nơi lưu dữ liệu chung.
-5.  Thống nhất phiên bản NS-2, hệ điều hành và cách đặt tên file.
-
-**Điều kiện hoàn thành:** Cả nhóm hiểu rõ biến độc lập là tốc độ di
-chuyển; các tham số còn lại được giữ cố định.
-
-### Giai đoạn 2 -- Cài đặt và kiểm tra NS-2 (Ngày 1--2)
-
-1.  Chuẩn bị môi trường Linux tương thích.
-2.  Cài NS-2.35 và NAM theo hướng dẫn phù hợp với hệ điều hành.
-3.  Kiểm tra lệnh `ns`, `nam` và `awk`.
-4.  Chạy Tcl script tối giản để xác nhận NS-2 thực thi được.
-5.  Lưu ảnh chụp và log kiểm tra.
-
-**Điều kiện hoàn thành:** Chạy được Tcl script và tạo được file đầu ra;
-nếu NAM không hoạt động trên môi trường headless thì vẫn phải lưu trace
-và ghi rõ giới hạn hiển thị.
-
-### Giai đoạn 3 -- Xây dựng mô hình AODV (Ngày 3--4)
-
-1.  Khai báo simulator và trace.
-2.  Khai báo wireless channel, propagation, network interface và MAC
-    802.11.
-3.  Khai báo queue và topography.
-4.  Tạo 20 mobile nodes.
-5.  Cấu hình routing protocol AODV.
-6.  Tạo luồng UDP/CBR giữa các node.
-7.  Thiết lập chuyển động Random Waypoint.
-8.  Xuất trace và file NAM.
-9.  Chạy thử SC01.
-
-**Điều kiện hoàn thành:** Mô phỏng chạy hết thời gian, có sự kiện
-gửi/nhận dữ liệu, file trace không rỗng và có thể quan sát mô hình hoặc
-xác minh bằng trace.
-
-### Giai đoạn 4 -- Kiểm tra và chạy thực nghiệm (Ngày 5--9)
-
-1.  Chạy thử một kịch bản và kiểm tra trace.
-2.  Sao chép cấu hình chuẩn để tạo SC01--SC04.
-3.  Chỉ thay đổi tốc độ di chuyển tối đa giữa các kịch bản.
-4.  Chạy từng kịch bản, lưu trace, log và seed.
-5.  Nếu có thể, chạy ít nhất 3 lần/kịch bản với seed khác nhau.
-6.  Ghi lại mọi lần chạy lỗi và lý do chạy lại; không xóa dữ liệu gốc.
-
-**Điều kiện hoàn thành:** Có đủ trace và metadata cho tất cả kịch bản
-được đưa vào báo cáo.
-
-### Giai đoạn 5 -- Phân tích trace (Ngày 9--11)
-
-1.  Thống nhất định dạng trace NS-2 đang sử dụng.
-2.  Xác định trường sự kiện, thời gian, node, loại gói, kích thước và
-    định danh gói.
-3.  Viết AWK/Python để lọc gói ứng dụng và gói điều khiển.
-4.  Tính PDR, Packet Loss, Delay, Throughput và Routing Overhead.
-5.  Kiểm tra thủ công một số gói gửi/nhận.
-6.  Xuất kết quả thành CSV.
-7.  Nếu có nhiều lần chạy, tính trung bình và độ lệch chuẩn hoặc trình
-    bày từng lần chạy.
-
-**Điều kiện hoàn thành:** Có CSV, script phân tích và mô tả công thức đủ
-để người khác chạy lại.
-
-### Giai đoạn 6 -- Biểu đồ và viết báo cáo (Ngày 11--13)
-
-Tạo tối thiểu các biểu đồ:
-
-1.  Tốc độ di chuyển -- PDR.
-2.  Tốc độ di chuyển -- Average End-to-End Delay.
-3.  Tốc độ di chuyển -- Throughput.
-4.  Tốc độ di chuyển -- Routing Overhead.
-5.  Có thể bổ sung Packet Loss nếu dữ liệu đã được kiểm tra.
-
-Mỗi biểu đồ cần có: - Tên biểu đồ. - Tên trục và đơn vị. - Chú giải nếu
-có nhiều chuỗi dữ liệu. - Nhận xét xu hướng. - Giải thích dựa trên cơ
-chế AODV và kết quả thực nghiệm. - Không khẳng định quan hệ nhân quả
-vượt quá những gì thiết kế mô phỏng chứng minh.
-
-### Giai đoạn 7 -- Rà soát và chuẩn bị bảo vệ (Ngày 14)
-
-1.  Chạy lại ít nhất một kịch bản để xác minh khả năng tái lập.
-2.  Kiểm tra số liệu trong CSV có khớp biểu đồ và báo cáo.
-3.  Kiểm tra ảnh topology, trace và NAM.
-4.  Hoàn thiện slide.
-5.  Phân công phần thuyết trình và câu hỏi phản biện.
-6.  Sao lưu toàn bộ source, trace, CSV và báo cáo.
-
-------------------------------------------------------------------------
-
-## 6. Cấu trúc thư mục dự án
+## 7. Cấu trúc thư mục dự án
 
 ```text
 MANET-AODV-NS2/
-├── README.md                              # Tài liệu tổng quan, tham số và hướng dẫn vận hành
+├── README.md                              # Tài liệu tổng quan, quá trình thực hiện & hướng dẫn vận hành
 ├── .gitignore                             # Loại trừ file trace lớn (*.tr, *.nam), cache, file tạm Office
 ├── .gitattributes                         # Chuẩn hóa ký tự xuống dòng (LF/CRLF)
 │
@@ -319,33 +151,33 @@ MANET-AODV-NS2/
 │   └── SC04_speed_15/                     # Nhanh (1–15 m/s): mobility_sc04_run01..03.txt, traffic_cbr.txt
 │
 ├── trace/                                 # Dữ liệu vết mô phỏng và nhật ký chạy
-│   ├── raw/                               # Chứa *.tr, *.nam sinh ra khi chạy (gitignored, lưu bản gốc trên Drive)
+│   ├── raw/                               # Chứa *.tr, *.nam sinh ra khi chạy (gitignored, bản gốc trên Drive)
 │   └── logs/                              # 12 tệp log terminal (log_sc01_run01.txt .. log_sc04_run03.txt)
 │
 ├── analysis/                              # Bộ công cụ Python bóc tách dữ liệu, tổng hợp và vẽ biểu đồ
 │   ├── requirements.txt                   # Thư viện Python (pandas, matplotlib, seaborn, numpy, openpyxl)
-│   ├── phan_tich_PDR_v2.py                # [1] Tính PDR & PLR (12 lượt) → results/ket_qua_PDR_v2.csv
-│   ├── phan_tich_Delay_v2.py              # [2] Tính Average End-to-End Delay → results/ket_qua_Delay_v2.csv
-│   ├── phan_tich_Throughput.py            # [3] Tính Throughput → results/ket_qua_Throughput.csv
-│   ├── phan_tich_Routing_Overhead.py      # [4] Bóc tách AODV (RREQ/RREP/RERR/HELLO) → results/ket_qua_Routing_Overhead.csv
-│   ├── tao_bang_tong_hop.py               # [5] Ghép 4 CSV → results/Tong_hop_12_lan_chay.xlsx
+│   ├── phan_tich_pdr.py                   # [1] Tính PDR & PLR (12 lượt) → results/ket_qua_pdr.csv
+│   ├── phan_tich_delay.py                 # [2] Tính Average End-to-End Delay → results/ket_qua_delay.csv
+│   ├── phan_tich_throughput.py            # [3] Tính Throughput → results/ket_qua_throughput.csv
+│   ├── phan_tich_routing_overhead.py      # [4] Bóc tách AODV (RREQ/RREP/RERR/HELLO) → results/ket_qua_routing_overhead.csv
+│   ├── tao_bang_tong_hop.py               # [5] Ghép 4 CSV → results/tong_hop_12_lan_chay.xlsx
 │   ├── plot_charts.py                     # [6] Vẽ 5 biểu đồ 300 DPI từ results/metrics.csv
 │   └── diagnostics/                       # Nhóm 7 script kiểm định toàn vẹn & điều tra dị biệt SC01_run01
 │       ├── kiem_tra_goi_tin.py            # Kiểm tra gói trùng & gói nhận mồ côi (12 file)
 │       ├── kiem_tra_trung_goi_12file.py   # Xác minh 0 gói trùng khóa kép (12 file)
-│       ├── kiem_tra_Delay.py              # Top 10 gói delay lớn nhất (SC01_run01)
+│       ├── kiem_tra_delay.py              # Top 10 gói delay lớn nhất (SC01_run01)
 │       ├── kiem_tra_delay_lon.py          # Chi tiết top 5 gói trễ cao kèm node gửi/nhận
-│       ├── kiem_tra_thoi_diem_REPLY.py    # Thống kê AODV theo từng giây & sự kiện REPLY (8–21 s)
-│       ├── doi_chieu_AODV_Delay.py        # Đối chiếu 10 luồng CBR trễ cao với AODV (8–21 s)
-│       └── kiem_tra_SC01_run02_run03.py   # Kiểm chứng chéo trên SC01_run02 & SC01_run03
+│       ├── kiem_tra_thoi_diem_reply.py    # Thống kê AODV theo từng giây & sự kiện REPLY (8–21 s)
+│       ├── doi_chieu_aodv_delay.py        # Đối chiếu 10 luồng CBR trễ cao với AODV (8–21 s)
+│       └── kiem_tra_sc01_run02_run03.py   # Kiểm chứng chéo trên SC01_run02 & SC01_run03
 │
 ├── results/                               # Bảng số liệu định lượng và biểu đồ chất lượng cao
 │   ├── metrics.csv                        # Bảng trung bình 4 kịch bản (đầu vào trực tiếp của plot_charts.py)
-│   ├── Tong_hop_12_lan_chay.xlsx          # Bảng tính tổng hợp 12 lượt chạy, trung bình kịch bản & biểu đồ
-│   ├── ket_qua_PDR_v2.csv                 # Chi tiết PDR & Packet Loss (12 lượt)
-│   ├── ket_qua_Delay_v2.csv               # Chi tiết Average Delay (12 lượt)
-│   ├── ket_qua_Throughput.csv             # Chi tiết Throughput (12 lượt)
-│   ├── ket_qua_Routing_Overhead.csv       # Chi tiết phân rã gói AODV (12 lượt)
+│   ├── tong_hop_12_lan_chay.xlsx          # Bảng tính tổng hợp 12 lượt chạy, trung bình kịch bản & biểu đồ
+│   ├── ket_qua_pdr.csv                    # Chi tiết PDR & Packet Loss (12 lượt)
+│   ├── ket_qua_delay.csv                  # Chi tiết Average Delay (12 lượt)
+│   ├── ket_qua_throughput.csv             # Chi tiết Throughput (12 lượt)
+│   ├── ket_qua_routing_overhead.csv       # Chi tiết phân rã gói AODV (12 lượt)
 │   └── figures/                           # 5 biểu đồ khoa học 300 DPI (fig_pdr, fig_delay, fig_throughput, ...)
 │
 ├── screenshots/                           # Ảnh minh chứng thực nghiệm
@@ -360,181 +192,60 @@ MANET-AODV-NS2/
     └── MANET_AODV_NS2_Presentation.pptx   # Bộ slide trình chiếu 22 trang (16:9)
 ```
 
-**Quy tắc:** Không sửa trực tiếp hoặc ghi đè trace gốc trong `trace/raw/`. Mọi dữ liệu sau trích lọc và tổng hợp được lưu riêng tại `results/`.
+---
 
-------------------------------------------------------------------------
+## 8. Hướng dẫn tái lập nhanh (Quick Start)
 
-## 7. Quy ước đặt tên file
+### Bước 1: Sinh kịch bản & Chạy mô phỏng NS-2 (trên Ubuntu đã cài NS-2.35)
+```bash
+# (Tùy chọn) Sinh lại kịch bản nếu thư mục scenarios/ trống
+cd scenarios && chmod +x gen_scenarios.sh && ./gen_scenarios.sh
 
-  Loại      Quy ước                           Ví dụ
-  --------- --------------------------------- -----------------------
-  Tcl       `manet_aodv_<scenario>.tcl`       `manet_aodv_sc01.tcl`
-  Trace     `trace_<scenario>_run<seed>.tr`   `trace_sc02_run02.tr`
-  NAM       `nam_<scenario>_run<seed>.nam`    `nam_sc02_run02.nam`
-  CSV       `metrics_<scenario>.csv`          `metrics_sc02.csv`
-  Biểu đồ   `fig_<metric>.png`                `fig_pdr.png`
+# Chạy toàn bộ 4 kịch bản × 3 seeds = 12 lượt mô phỏng
+cd ../tcl && chmod +x run_simulation.sh && ./run_simulation.sh 1 2 3
+```
+*(Kết quả `.tr`/`.nam` được lưu vào `trace/raw/` và log thực thi vào `trace/logs/`.)*
 
-Mỗi lần chạy cần lưu metadata gồm: mã kịch bản, tốc độ, seed, thời gian
-mô phỏng, phiên bản NS-2, trạng thái chạy và tên trace tương ứng.
+### Bước 2: Phân tích trace & Vẽ biểu đồ (macOS / Linux / Windows)
+```bash
+# Cài đặt thư viện Python cần thiết
+pip install -r analysis/requirements.txt
 
-------------------------------------------------------------------------
+# 1. Kiểm định toàn vẹn dữ liệu trên các tệp trace trong trace/raw/
+python3 analysis/diagnostics/kiem_tra_goi_tin.py
+python3 analysis/diagnostics/kiem_tra_trung_goi_12file.py
 
-## 8. Cấu trúc báo cáo cuối kỳ
+# 2. Trích xuất 4 chỉ số chi tiết ra results/ket_qua_*.csv
+python3 analysis/phan_tich_pdr.py
+python3 analysis/phan_tich_delay.py
+python3 analysis/phan_tich_throughput.py
+python3 analysis/phan_tich_routing_overhead.py
 
-### Chương 1 -- Tổng quan
+# 3. Hợp nhất bảng tổng hợp Excel & vẽ lại 5 biểu đồ 300 DPI
+python3 analysis/tao_bang_tong_hop.py
+python3 analysis/plot_charts.py
+```
 
--   Bối cảnh và lý do chọn đề tài.
--   Mục tiêu nghiên cứu.
--   Đối tượng và phạm vi nghiên cứu.
--   Phương pháp nghiên cứu.
--   Bố cục báo cáo.
+### Bước 3: Xem sơ đồ luồng dữ liệu tương tác
+Mở trực tiếp tệp [`docs/mo-hinh-luong-du-lieu.html`](docs/mo-hinh-luong-du-lieu.html) bằng trình duyệt web để tra cứu tương tác 5 giai đoạn xử lý, nhánh điều tra dị biệt `SC01_run01` và bản đồ 13 script.
 
-### Chương 2 -- Cơ sở lý thuyết
-
--   Tổng quan mạng MANET.
--   Đặc điểm và thách thức của MANET.
--   Kiến trúc và nguyên lý hoạt động AODV.
--   Cơ chế RREQ, RREP, RERR.
--   Các chỉ số đánh giá hiệu năng mạng.
--   Tổng quan NS-2.
-
-### Chương 3 -- Xây dựng mô hình mô phỏng
-
--   Môi trường và phiên bản phần mềm.
--   Sơ đồ và tham số mô phỏng.
--   Cấu hình node, MAC, wireless channel.
--   Cấu hình AODV và UDP/CBR.
--   Mô hình di chuyển Random Waypoint.
--   Thiết kế các kịch bản thực nghiệm.
--   Quy trình thu thập và xử lý trace.
-
-### Chương 4 -- Kết quả và đánh giá
-
--   Kết quả từng kịch bản.
--   Bảng số liệu các chỉ số.
--   Biểu đồ PDR, Delay, Throughput, Routing Overhead và Packet Loss.
--   So sánh giữa các mức tốc độ.
--   Giải thích kết quả và các yếu tố ảnh hưởng.
--   Hạn chế và độ tin cậy của thực nghiệm.
-
-### Chương 5 -- Kết luận và hướng phát triển
-
--   Tổng kết kết quả đạt được.
--   Trả lời các câu hỏi nghiên cứu.
--   Hạn chế của mô hình.
--   Hướng phát triển: thay đổi số node, pause time, lưu lượng hoặc so
-    sánh thêm DSDV/DSR.
-
-------------------------------------------------------------------------
+---
 
 ## 9. Checklist nghiệm thu
 
-### Môi trường và mô hình
+- [x] Cài đặt thành công NS-2.35 & NAM 1.14 trên Ubuntu (`docs/setup-ns2-ubuntu.md`).
+- [x] Xây dựng mô hình Tcl chuẩn hóa 20 nút, 500×500 m, AODV, IEEE 802.11, 10 luồng UDP/CBR.
+- [x] Chạy đủ 4 kịch bản SC01–SC04 × 3 seeds = 12 lượt, lưu đủ log & ảnh Terminal/NAM.
+- [x] Làm sạch, kiểm định 0 trùng lặp khóa kép và giải trình điểm dị biệt `SC01_run01` (`124,04 ms`).
+- [x] Xuất đầy đủ 4 file CSV chi tiết, bảng Excel tổng hợp, `results/metrics.csv` và 5 biểu đồ 300 DPI.
+- [x] Hoàn thiện báo cáo 5 chương (`report/report.docx`), sơ đồ luồng dữ liệu và slide bảo vệ 22 trang (`slides/MANET_AODV_NS2_Presentation.pptx`).
+- [x] Rà soát, tái cấu trúc thư mục và chuẩn hóa đồng bộ tên tệp toàn dự án.
 
--   [x] NS-2 chạy được Tcl script (`tcl/manet_aodv_base.tcl`).
--   [x] NAM mở được và có ảnh minh chứng (`screenshots/nam/`).
--   [x] Mô hình có 20 node trên khu vực 500 m × 500 m.
--   [x] AODV được cấu hình đúng.
--   [x] UDP/CBR tạo được 10 luồng lưu lượng (512 bytes, 0,25 s/gói).
--   [x] Có trace gửi và nhận đầy đủ.
+---
 
-### Thực nghiệm
+## 10. Tài liệu tham khảo chính
 
--   [x] SC01 -- 0 m/s (3 seeds).
--   [x] SC02 -- 5 m/s (3 seeds).
--   [x] SC03 -- 10 m/s (3 seeds).
--   [x] SC04 -- 15 m/s (3 seeds).
--   [x] Tham số ngoài tốc độ di chuyển được giữ cố định.
--   [x] Lưu trace gốc (Google Drive) và 12 file log chạy (`trace/logs/`).
--   [x] Có ghi nhận số lần chạy và seed.
-
-### Phân tích
-
--   [x] Có công thức tính từng chỉ số.
--   [x] Có bộ script xử lý trace và kiểm định (`analysis/`, `analysis/diagnostics/`).
--   [x] Có CSV kết quả và bảng Excel tổng hợp (`results/`).
--   [x] Đã kiểm tra thủ công dữ liệu mẫu và điều tra dị biệt `SC01_run01`.
--   [x] Có đủ 5 biểu đồ 300 DPI (`results/figures/`).
--   [x] Nhận xét bám sát dữ liệu.
-
-### Báo cáo và bảo vệ
-
--   [x] Đủ 5 chương (`report/report.docx`).
--   [x] Có sơ đồ mô hình và luồng xử lý dữ liệu (`docs/mo-hinh-luong-du-lieu.html`).
--   [x] Có ảnh mô phỏng Terminal & NAM (`screenshots/`).
--   [x] Có bảng và 5 biểu đồ.
--   [x] Có tài liệu tham khảo (`docs/references.md`).
--   [x] Có slide thuyết trình 22 trang (`slides/MANET_AODV_NS2_Presentation.pptx`).
--   [ ] Rà soát cuối cùng các mục thông tin nhóm/MSSV và luyện tập bảo vệ.
-
-------------------------------------------------------------------------
-
-## 10. Rủi ro và phương án dự phòng
-
-  -----------------------------------------------------------------------
-  Rủi ro                              Phương án xử lý
-  ----------------------------------- -----------------------------------
-  NS-2 cài đặt lỗi                    Dùng một máy Ubuntu thống nhất để
-                                      cài và chạy; lưu lại phiên bản môi
-                                      trường
-
-  NAM không hiển thị                  Ưu tiên trace và số liệu; NAM là
-                                      công cụ trực quan bổ trợ
-
-  Trace rỗng hoặc không có gói nhận   Kiểm tra kết nối, vị trí node, lưu
-                                      lượng, thời gian mô phỏng và cấu
-                                      hình Tcl
-
-  Script AWK không đọc đúng trace     Kiểm tra định dạng trace thực tế
-                                      trước khi viết bộ phân tích
-
-  Không đủ thời gian chạy nhiều lần   Ưu tiên hoàn thành một lần chạy hợp
-                                      lệ cho cả 4 kịch bản, sau đó lặp
-                                      lại nếu còn thời gian; ghi rõ hạn
-                                      chế
-
-  Kết quả bất thường                  Kiểm tra seed, tham số, cách lọc
-                                      gói và đơn vị; không sửa số liệu để
-                                      tạo xu hướng mong muốn
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## 11. Nguyên tắc làm việc nhóm
-
-1.  Mọi thay đổi tham số mô phỏng phải được ghi lại.
-2.  Không chỉnh sửa dữ liệu gốc để làm đẹp kết quả.
-3.  Mọi biểu đồ phải truy xuất được về file CSV và trace nguồn.
-4.  Mọi kết luận phải có số liệu hoặc cơ chế kỹ thuật hỗ trợ.
-5.  Thành viên phụ trách phải bàn giao cả file nguồn, cách chạy và kết
-    quả.
-6.  Leader cập nhật tiến độ mỗi ngày và xử lý các đầu việc bị chậm.
-7.  Ưu tiên hoàn thành một mô hình chạy đúng và có số liệu kiểm chứng
-    trước khi mở rộng.
-
-------------------------------------------------------------------------
-
-## 12. Tài liệu tham khảo khởi đầu
-
--   NS-2 -- The Network Simulator: https://www.isi.edu/nsnam/ns/
--   The ns Manual: https://www.isi.edu/nsnam/ns/doc/
--   RFC 3561 -- Ad hoc On-Demand Distance Vector (AODV) Routing:
-    https://www.rfc-editor.org/rfc/rfc3561
--   RFC 2501 -- Mobile Ad hoc Networking (MANET):
-    https://www.rfc-editor.org/rfc/rfc2501
-
-Khi viết báo cáo, nhóm cần đọc và trích dẫn tài liệu thực sự đã sử dụng;
-không chỉ liệt kê URL.
-
-------------------------------------------------------------------------
-
-## 13. Trạng thái dự án
-
-| Hạng mục | Người phụ trách | Trạng thái |
-| :--- | :--- | :--- |
-| Chốt đề tài, phạm vi & kịch bản | Nguyễn Anh Xuân (TV1) | Hoàn thành |
-| Cài đặt môi trường NS-2.35 & NAM | Nguyễn Thành Đạt (TV2) | Hoàn thành (`docs/setup-ns2-ubuntu.md`) |
-| Xây dựng mã Tcl chuẩn hóa | Nguyễn Phúc Vượng (TV3) | Hoàn thành (`tcl/manet_aodv_base.tcl`) |
-| Sinh kịch bản & Chạy 12 lượt thực nghiệm | Nguyễn Minh Trí (TV4), TV2 | Hoàn thành (`scenarios/`, `trace/logs/`) |
-| Phân tích 12 trace, kiểm định & tổng hợp | Kiều Đức Dương (TV5) | Hoàn thành (`analysis/`, `results/`) |
-| Biểu đồ 300 DPI, Báo cáo 5 chương & Slide | Lê Tuấn Anh (TV6), TV1 | Hoàn thành (`results/figures/`, `report/`, `slides/`) |
+- **RFC 3561** — Perkins, C., Belding-Royer, E., & Das, S. (2003). *Ad hoc On-Demand Distance Vector (AODV) Routing*: https://www.rfc-editor.org/rfc/rfc3561
+- **RFC 2501** — Corson, S., & Macker, J. (1999). *Mobile Ad hoc Networking (MANET): Routing Protocol Performance Issues and Evaluation Considerations*: https://www.rfc-editor.org/rfc/rfc2501
+- **The ns Manual** — Fall, K., & Varadhan, K. *The VINT Project (NS-2 Documentation)*: https://www.isi.edu/nsnam/ns/doc/
+- Xem danh mục đầy đủ tại [`docs/references.md`](docs/references.md).

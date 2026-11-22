@@ -10,10 +10,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 FOLDER = BASE_DIR / "results"
 
 files = {
-    "delay": "ket_qua_Delay_v2.csv",
-    "pdr": "ket_qua_PDR_v2.csv",
-    "throughput": "ket_qua_Throughput.csv",
-    "routing": "ket_qua_Routing_Overhead.csv"
+    "delay": "ket_qua_delay.csv",
+    "pdr": "ket_qua_pdr.csv",
+    "throughput": "ket_qua_throughput.csv",
+    "routing": "ket_qua_routing_overhead.csv"
 }
 
 data = {}
@@ -120,7 +120,7 @@ for row in summary.iter_rows(min_row=2):
         row[col - 1].number_format = "0.0000"
 
 # Luu file
-output = FOLDER / "Tong_hop_12_lan_chay.xlsx"
+output = FOLDER / "tong_hop_12_lan_chay.xlsx"
 wb.save(output)
 
 print("DA TAO FILE EXCEL THANH CONG!")

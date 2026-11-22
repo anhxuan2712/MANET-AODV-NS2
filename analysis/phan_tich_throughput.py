@@ -4,7 +4,7 @@ import csv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 folder = BASE_DIR / "trace" / "raw"
-output = BASE_DIR / "results" / "ket_qua_Throughput.csv"
+output = BASE_DIR / "results" / "ket_qua_throughput.csv"
 files = sorted(folder.glob("trace_sc*_run*.tr"))
 
 PACKET_SIZE = 512  # Bytes payload

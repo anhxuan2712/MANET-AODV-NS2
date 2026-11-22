@@ -24,15 +24,15 @@ flowchart LR
 
     subgraph S3["③ Trích xuất 4 chỉ số (TV5)"]
         direction TB
-        PDR["PDR & PLR (v2)<br/>phan_tich_PDR_v2.py<br/>→ ket_qua_PDR_v2.csv"]
-        DLY["Average Delay (v2)<br/>phan_tich_Delay_v2.py<br/>→ ket_qua_Delay_v2.csv"]
-        TPUT["Throughput<br/>phan_tich_Throughput.py<br/>→ ket_qua_Throughput.csv"]
-        NRO["Routing Overhead<br/>phan_tich_Routing_Overhead.py<br/>→ ket_qua_Routing_Overhead.csv"]
+        PDR["PDR & PLR (v2)<br/>phan_tich_pdr.py<br/>→ ket_qua_pdr.csv"]
+        DLY["Average Delay (v2)<br/>phan_tich_delay.py<br/>→ ket_qua_delay.csv"]
+        TPUT["Throughput<br/>phan_tich_throughput.py<br/>→ ket_qua_throughput.csv"]
+        NRO["Routing Overhead<br/>phan_tich_routing_overhead.py<br/>→ ket_qua_routing_overhead.csv"]
     end
 
     subgraph S4["④ Tổng hợp & Chuẩn hóa (TV5)"]
         direction TB
-        XLS["Hợp nhất Excel<br/>tao_bang_tong_hop.py<br/>→ Tong_hop_12_lan_chay.xlsx"]
+        XLS["Hợp nhất Excel<br/>tao_bang_tong_hop.py<br/>→ tong_hop_12_lan_chay.xlsx"]
         CSV["Chuẩn hóa TB 4 Kịch bản<br/>→ results/metrics.csv"]
         XLS --> CSV
     end
@@ -64,9 +64,9 @@ Khi phân tích kết quả lượt chạy `SC01_run01` (kịch bản đứng y�
 
 ```mermaid
 flowchart TD
-    D1["<b>1. Phát hiện dị biệt</b><br/>• diagnostics/kiem_tra_Delay.py<br/>• diagnostics/kiem_tra_delay_lon.py<br/>→ Khoanh vùng 10 flow có trễ lớn trong mốc 8–21 s"] --> D2["<b>2. Bóc tách mốc REPLY</b><br/>• diagnostics/kiem_tra_thoi_diem_REPLY.py<br/>→ Thống kê AODV theo từng giây & liệt kê mốc nhận RREP (8–21 s)"]
-    D2 --> D3["<b>3. Đối chiếu CBR ↔ AODV</b><br/>• diagnostics/doi_chieu_AODV_Delay.py<br/>→ Khớp trực tiếp 10 luồng CBR trễ cao với bản tin AODV (8–21 s)"]
-    D3 --> D4["<b>4. Kiểm chứng chéo</b><br/>• diagnostics/kiem_tra_SC01_run02_run03.py<br/>→ Khẳng định run02 & run03 không bị nghẽn (~41,7 ms)<br/>→ Kết luận 124 ms là dị biệt cục bộ ở run01"]
+    D1["<b>1. Phát hiện dị biệt</b><br/>• diagnostics/kiem_tra_delay.py<br/>• diagnostics/kiem_tra_delay_lon.py<br/>→ Khoanh vùng 10 flow có trễ lớn trong mốc 8–21 s"] --> D2["<b>2. Bóc tách mốc REPLY</b><br/>• diagnostics/kiem_tra_thoi_diem_reply.py<br/>→ Thống kê AODV theo từng giây & liệt kê mốc nhận RREP (8–21 s)"]
+    D2 --> D3["<b>3. Đối chiếu CBR ↔ AODV</b><br/>• diagnostics/doi_chieu_aodv_delay.py<br/>→ Khớp trực tiếp 10 luồng CBR trễ cao với bản tin AODV (8–21 s)"]
+    D3 --> D4["<b>4. Kiểm chứng chéo</b><br/>• diagnostics/kiem_tra_sc01_run02_run03.py<br/>→ Khẳng định run02 & run03 không bị nghẽn (~41,7 ms)<br/>→ Kết luận 124 ms là dị biệt cục bộ ở run01"]
 ```
 
 ---
@@ -77,11 +77,11 @@ flowchart TD
 
 | STT | Nhóm chức năng | Tệp Script Python | Đầu vào | Quy tắc xử lý cốt lõi / Đầu ra | Phụ trách |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | **Tính chỉ số** | `phan_tich_PDR_v2.py` | 12 tệp `.tr` | Lọc `AGT + cbr`, `strip("[]")`, phép giao `sent & received` → `results/ket_qua_PDR_v2.csv` | TV5 |
-| 2 | **Tính chỉ số** | `phan_tich_Delay_v2.py` | 12 tệp `.tr` | Ghép cặp `s-r`, gọi `del sent_time` chống tính trùng → `results/ket_qua_Delay_v2.csv` | TV5 |
-| 3 | **Tính chỉ số** | `phan_tich_Throughput.py` | 12 tệp `.tr` | Tính `duration = last_receive - first_send`, cỡ 512 B → `results/ket_qua_Throughput.csv` | TV5 |
-| 4 | **Tính chỉ số** | `phan_tich_Routing_Overhead.py` | 12 tệp `.tr` | Bóc tách 4 loại bản tin AODV ở `RTR` (`event='s'`) → `results/ket_qua_Routing_Overhead.csv` | TV5 |
-| 5 | **Tổng hợp bảng** | `tao_bang_tong_hop.py` | 4 CSV kết quả | Hợp nhất dữ liệu xuất `results/Tong_hop_12_lan_chay.xlsx` (Sheet 1: 12 lượt, Sheet 2: TB kịch bản) | TV5 |
+| 1 | **Tính chỉ số** | `phan_tich_pdr.py` | 12 tệp `.tr` | Lọc `AGT + cbr`, `strip("[]")`, phép giao `sent & received` → `results/ket_qua_pdr.csv` | TV5 |
+| 2 | **Tính chỉ số** | `phan_tich_delay.py` | 12 tệp `.tr` | Ghép cặp `s-r`, gọi `del sent_time` chống tính trùng → `results/ket_qua_delay.csv` | TV5 |
+| 3 | **Tính chỉ số** | `phan_tich_throughput.py` | 12 tệp `.tr` | Tính `duration = last_receive - first_send`, cỡ 512 B → `results/ket_qua_throughput.csv` | TV5 |
+| 4 | **Tính chỉ số** | `phan_tich_routing_overhead.py` | 12 tệp `.tr` | Bóc tách 4 loại bản tin AODV ở `RTR` (`event='s'`) → `results/ket_qua_routing_overhead.csv` | TV5 |
+| 5 | **Tổng hợp bảng** | `tao_bang_tong_hop.py` | 4 CSV kết quả | Hợp nhất dữ liệu xuất `results/tong_hop_12_lan_chay.xlsx` (Sheet 1: 12 lượt, Sheet 2: TB kịch bản) | TV5 |
 | 6 | **Trực quan hóa** | `plot_charts.py` | `results/metrics.csv` | Xuất 5 biểu đồ 300 DPI vào `results/figures/` | TV6 |
 
 ### 3.2. Kiểm định dữ liệu & Điều tra dị biệt (`analysis/diagnostics/` — 7 script)
@@ -90,8 +90,8 @@ flowchart TD
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | 7 | **Kiểm định toàn vẹn** | `diagnostics/kiem_tra_goi_tin.py` | 12 tệp `.tr` | Đếm gói gửi/nhận trùng và kiểm tra gói nhận mồ côi | TV5 |
 | 8 | **Kiểm định toàn vẹn** | `diagnostics/kiem_tra_trung_goi_12file.py` | 12 tệp `.tr` | Khẳng định 0 gói trùng khóa kép `(flow_id, seq)` trên toàn bộ 12 tệp | TV5 |
-| 9 | **Điều tra SC01_run01** | `diagnostics/kiem_tra_Delay.py` | `trace_sc01_run01.tr` | Liệt kê top 10 gói CBR có độ trễ lớn nhất kèm thời điểm gửi/nhận | TV5 |
+| 9 | **Điều tra SC01_run01** | `diagnostics/kiem_tra_delay.py` | `trace_sc01_run01.tr` | Liệt kê top 10 gói CBR có độ trễ lớn nhất kèm thời điểm gửi/nhận | TV5 |
 | 10 | **Điều tra SC01_run01** | `diagnostics/kiem_tra_delay_lon.py` | `trace_sc01_run01.tr` | Trích xuất top 5 gói trễ cao kèm node gửi và node nhận | TV5 |
-| 11 | **Điều tra SC01_run01** | `diagnostics/kiem_tra_thoi_diem_REPLY.py` | `trace_sc01_run01.tr` | Thống kê AODV theo từng giây (8–21 s) và liệt kê toàn bộ sự kiện REPLY | TV5 |
-| 12 | **Điều tra SC01_run01** | `diagnostics/doi_chieu_AODV_Delay.py` | `trace_sc01_run01.tr` | Đối chiếu trực tiếp 10 luồng CBR trễ cao với bản tin AODV trong khung 8–21 s | TV5 |
-| 13 | **Kiểm chứng chéo** | `diagnostics/kiem_tra_SC01_run02_run03.py` | `sc01_run02.tr`, `run03.tr` | Đối chiếu top 10 gói trễ lớn nhất trên 2 lượt chạy đối chứng | TV5 |
+| 11 | **Điều tra SC01_run01** | `diagnostics/kiem_tra_thoi_diem_reply.py` | `trace_sc01_run01.tr` | Thống kê AODV theo từng giây (8–21 s) và liệt kê toàn bộ sự kiện REPLY | TV5 |
+| 12 | **Điều tra SC01_run01** | `diagnostics/doi_chieu_aodv_delay.py` | `trace_sc01_run01.tr` | Đối chiếu trực tiếp 10 luồng CBR trễ cao với bản tin AODV trong khung 8–21 s | TV5 |
+| 13 | **Kiểm chứng chéo** | `diagnostics/kiem_tra_sc01_run02_run03.py` | `sc01_run02.tr`, `run03.tr` | Đối chiếu top 10 gói trễ lớn nhất trên 2 lượt chạy đối chứng | TV5 |
